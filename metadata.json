@@ -1,0 +1,6 @@
+{
+  "name": "نوبت‌یار مطب | سامانه یکپارچه نوبت‌دهی پزشک",
+  "description": "سامانه آنلاین نوبت‌دهی مطب، مینی‌اپ پیام‌رسان بله و پنل مدیریت پزشک و منشی با تقویم شمسی و مدیریت ظرفیت دقیق.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

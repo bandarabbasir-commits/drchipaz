@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+:root {
+  /* Primary Brand — Deep Sage Green */
+  --color-primary: #557568;
+  --color-primary-hover: #456256;
+  --color-primary-tint: #F1F5F3;
+  --color-primary-border: #D4E0DA;
+
+  /* Secondary Accent — Soft Dusty Rose (subtle accents only) */
+  --color-secondary: #C98F9B;
+  --color-secondary-ink: #8C4E5B;
+  --color-secondary-tint: #FCF4F6;
+
+  /* Warm Ivory & Surface System */
+  --surface-canvas: #FAF7F2;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F4EFE7;
+  --border-hairline: #E8E4DE;
+
+  /* High-Contrast Typography */
+  --ink-primary: #292D2B;
+  --ink-secondary: #535955;
+  --ink-muted: #737873;
+
+  /* Semantic Status Colors */
+  --status-success: #43866B;
+  --status-success-bg: #EEF7F3;
+  --status-warning: #B57F2D;
+  --status-warning-bg: #FCF6EA;
+  --status-danger: #B85252;
+  --status-danger-bg: #FDF2F2;
+}
+
+@layer base {
+  html {
+    font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-mono-code {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-receipt {
+    border: 1px solid #d4d4d4 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}

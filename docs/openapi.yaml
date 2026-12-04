@@ -1,0 +1,190 @@
+openapi: 3.1.0
+info:
+  title: سامانه یکپارچه نوبت‌دهی مطب (نوبت‌یار مطب)
+  version: 1.0.0
+  description: API رسمی نسخه ۱ برای وب‌سایت نوبت‌دهی، مینی‌اپ پیام‌رسان بله و پنل مدیریت پزشک و منشی.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    AdminBearerAuth:
+      type: http
+      scheme: bearer
+      description: نشست امن سمت سرور برای نقش‌های super_admin، doctor و secretary
+paths:
+  /doctor:
+    get:
+      summary: دریافت مشخصات پزشک، مطب و فهرست خدمات فعال
+      responses:
+        '200':
+          description: پروفایل پزشک و خدمات
+  /availability:
+    get:
+      summary: دریافت تقویم و ساعت‌های تأیید و منتشرشده آزاد
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: فهرست روزها و ظرفیت‌های منتشرشده
+  /appointments/hold:
+    post:
+      summary: رزرو موقت (قفل ۱۰ دقیقه‌ای) یک ساعت آزاد در سرور
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slotId]
+              properties:
+                slotId: { type: integer }
+      responses:
+        '200': { description: توکن و زمان انقضای رزرو موقت }
+        '409': { description: ساعت قبلاً رزرو یا منتشرنشده است }
+  /appointments:
+    post:
+      summary: ثبت نوبت قطعی (حضوری) یا در انتظار پرداخت (آنلاین) با پشتیبانی Idempotency-Key
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      responses:
+        '201': { description: نوبت ایجاد شد }
+        '200': { description: پاسخ بازپخش Idempotent بدون ثبت تکراری }
+        '400': { description: خطای اعتبارسنجی ورودی }
+        '409': { description: تداخل هم‌زمانی یا تکمیل ظرفیت }
+  /payments/verify:
+    post:
+      summary: اعتبارسنجی سرورمحور نتیجه پرداخت آنلاین
+      responses:
+        '200': { description: وضعیت پرداخت تأیید یا ظرفیت آزاد شد }
+  /appointments/{code}:
+    get:
+      summary: دریافت جزئیات یک نوبت با کد پیگیری
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: اطلاعات کامل نوبت }
+        '404': { description: نوبت یافت نشد }
+  /appointments/{code}/cancel:
+    post:
+      summary: لغو نوبت مطابق مقررات و آزادسازی خودکار ظرفیت
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: نوبت لغو شد }
+        '409': { description: مهلت لغو گذشته است }
+  /appointments/{code}/reschedule:
+    post:
+      summary: جابه‌جایی زمان نوبت به یک ساعت آزاد منتشرشده جدید
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: نوبت به ساعت جدید منتقل شد }
+  /patients/me/appointments:
+    get:
+      summary: مشاهده نوبت‌های آینده و گذشته بیمار
+      parameters:
+        - name: mobile
+          in: query
+          schema: { type: string }
+        - name: code
+          in: query
+          schema: { type: string }
+        - name: baleUserId
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: فهرست نوبت‌های آینده و گذشته }
+  /bale/link/start:
+    post:
+      summary: صدور کد اتصال یک‌بارمصرف بله (ذخیره صرفاً به‌صورت SHA-256)
+      responses:
+        '200': { description: کد یک‌بارمصرف و لینک بازو }
+  /bale/link/complete:
+    post:
+      summary: تکمیل اتصال امن حساب بله به پرونده بیمار
+      responses:
+        '200': { description: اتصال تأیید شد }
+  /bale/link/status:
+    get:
+      summary: بررسی وضعیت اتصال و رضایت پیام‌رسانی بله
+      responses:
+        '200': { description: وضعیت اتصال }
+  /bale/link:
+    delete:
+      summary: قطع اتصال حساب بله بدون حذف نوبت‌های قبلی
+      responses:
+        '200': { description: اتصال قطع شد }
+  /bale/miniapp/auth:
+    post:
+      summary: اعتبارسنجی سرورمحور داده‌های راه‌اندازی مینی‌اپ بله (HMAC-SHA256)
+      responses:
+        '200': { description: نشست معتبر مینی‌اپ }
+        '401': { description: امضای نامعتبر }
+  /bale/webhook:
+    post:
+      summary: دریافت رویدادهای وب‌هوک بازوی بله با حذف رویداد تکراری
+      responses:
+        '200': { description: رویداد پردازش یا deduplicate شد }
+  /admin/schedules:
+    get:
+      security: [{ AdminBearerAuth: [] }]
+      summary: دریافت برنامه کاری، تعطیلی‌ها و فهرست ظرفیت‌ها
+      responses:
+        '200': { description: داده‌های برنامه کاری }
+    post:
+      security: [{ AdminBearerAuth: [] }]
+      summary: ذخیره برنامه کاری هفتگی یا ثبت تعطیلی و مرخصی
+      responses:
+        '200': { description: ذخیره شد }
+  /admin/schedules/generate:
+    post:
+      security: [{ AdminBearerAuth: [] }]
+      summary: تولید خودکار ظرفیت‌ها در وضعیت در انتظار تأیید
+      responses:
+        '201': { description: ظرفیت‌ها ایجاد شدند }
+  /admin/schedules/approve:
+    post:
+      security: [{ AdminBearerAuth: [] }]
+      summary: تأیید گروهی ظرفیت‌های کاری (مجوز پزشک یا مدیر)
+      responses:
+        '200': { description: ظرفیت‌ها تأیید شدند }
+  /admin/schedules/publish:
+    post:
+      security: [{ AdminBearerAuth: [] }]
+      summary: انتشار عمومی ظرفیت‌های تأییدشده
+      responses:
+        '200': { description: ظرفیت‌ها منتشر شدند }
+  /admin/appointments:
+    get:
+      security: [{ AdminBearerAuth: [] }]
+      summary: فهرست و جست‌وجوی نوبت‌ها در پنل مدیریت
+      responses:
+        '200': { description: فهرست نوبت‌ها }
+  /admin/bale/dashboard:
+    get:
+      security: [{ AdminBearerAuth: [] }]
+      summary: آمار اتصال و وضعیت بازوی بله
+      responses:
+        '200': { description: آمار بله }
+  /admin/bale/messages:
+    get:
+      security: [{ AdminBearerAuth: [] }]
+      summary: فهرست صف Outbox و پیام‌های ارسال‌شده یا ناموفق بله
+      responses:
+        '200': { description: گزارش صف پیام‌ها }
